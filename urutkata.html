@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Urutkan Kata</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    select, textarea, button {
+      margin-top: 10px;
+      display: block;
+    }
+    textarea {
+      width: 300px;
+      height: 100px;
+      resize: none;
+    }
+  </style>
+</head>
+<body>
+  <h2>Urutkan kata-kata berikut:</h2>
+  <p>Kata yang harus diurutkan:</p>
+  <ul id="word-list"></ul>
+
+  <label for="word-select">Pilih kata untuk disusun:</label>
+  <select id="word-select">
+    <option value="">-- Pilih kata --</option>
+  </select>
+
+  <textarea id="result-area" readonly placeholder="Kata yang dipilih akan muncul di sini..."></textarea>
+
+  <button id="check-btn">Cek Urutan</button>
+
+  <p id="message" style="font-weight:bold;"></p>
+
+  <script>
+    const originalWords = ['goes', 'father', 'the', 'to', 'office'];
+    let shuffledWords = [];
+
+    // Fungsi untuk acak array
+    function shuffleArray(array) {
+      let arr = array.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // Tampilkan kata acak di halaman
+    function displayShuffledWords(words) {
+      const ul = document.getElementById('word-list');
+      ul.innerHTML = '';
+      words.forEach(word => {
+        const li = document.createElement('li');
+        li.textContent = word;
+        ul.appendChild(li);
+      });
+    }
+
+    // Isi dropdown dengan kata-kata yang tersedia
+    function populateDropdown(words) {
+      const select = document.getElementById('word-select');
+      select.innerHTML = '<option value="">-- Pilih kata --</option>';
+      words.forEach(word => {
+        const option = document.createElement('option');
+        option.value = word;
+        option.textContent = word;
+        select.appendChild(option);
+      });
+    }
+
+    // Hapus kata yang sudah dipilih dari dropdown
+    function removeWordFromDropdown(word) {
+      const select = document.getElementById('word-select');
+      for (let i = 0; i < select.options.length; i++) {
+        if (select.options[i].value === word) {
+          select.remove(i);
+          break;
+        }
+      }
+    }
+
+    // Inisialisasi program
+    function init() {
+      shuffledWords = shuffleArray(originalWords);
+      displayShuffledWords(shuffledWords);
+      populateDropdown(shuffledWords);
+    }
+
+    // Event ketika memilih kata dari dropdown
+    document.getElementById('word-select').addEventListener('change', function() {
+      const selectedWord = this.value;
+      if (selectedWord) {
+        const textarea = document.getElementById('result-area');
+        // Tambah kata ke textarea
+        textarea.value = textarea.value ? textarea.value + ' ' + selectedWord : selectedWord;
+        // Hapus kata dari dropdown supaya tidak bisa dipilih lagi
+        removeWordFromDropdown(selectedWord);
+        // Reset dropdown ke pilihan default
+        this.value = '';
+        // Reset pesan
+        document.getElementById('message').textContent = '';
+      }
+    });
+
+    // Cek urutan ketika tombol ditekan
+    document.getElementById('check-btn').addEventListener('click', function() {
+      const textarea = document.getElementById('result-area');
+      const userAnswer = textarea.value.trim();
+      const correctAnswer = originalWords.join(' ');
+      const messageEl = document.getElementById('message');
+
+      if (userAnswer === correctAnswer) {
+        messageEl.style.color = 'green';
+        messageEl.textContent = 'Selamat! Urutan kata sudah benar.';
+      } else {
+        messageEl.style.color = 'red';
+        messageEl.textContent = 'Urutan kata masih salah. Coba lagi.';
+      }
+    });
+
+    // Jalankan init saat halaman selesai dimuat
+    window.onload = init;
+  </script>
+</body>
+</html>
